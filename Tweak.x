@@ -4,6 +4,7 @@
 @property (nonatomic, strong) UILabel *puppyLabel;
 @property (nonatomic, assign) BOOL movingRight;
 @property (nonatomic, assign) CGFloat stepPhase;
+@property (nonatomic, strong) NSTimer *moveTimer;
 @end
 
 @implementation ScreenPuppyWindow
@@ -11,25 +12,33 @@
 - (instancetype)initWithFrame:(CGRect)frame {
     self = [super initWithFrame:frame];
     if (self) {
-        self.windowLevel = UIWindowLevelAlert + 50;
+        self.windowLevel = 100000.0;
         self.backgroundColor = [UIColor clearColor];
         self.userInteractionEnabled = NO;
+        self.clipsToBounds = NO;
 
-        self.puppyLabel = [[UILabel alloc] initWithFrame:CGRectMake(20, 0, 44, 44)];
+        UIViewController *vc = [[UIViewController alloc] init];
+        vc.view.backgroundColor = [UIColor clearColor];
+        vc.view.userInteractionEnabled = NO;
+        self.rootViewController = vc;
+
+        self.puppyLabel = [[UILabel alloc] initWithFrame:CGRectMake(20, 6, 48, 44)];
         self.puppyLabel.text = @"🐕";
         self.puppyLabel.font = [UIFont systemFontOfSize:34];
         self.puppyLabel.textAlignment = NSTextAlignmentCenter;
-        [self addSubview:self.puppyLabel];
+        self.puppyLabel.userInteractionEnabled = NO;
+        [vc.view addSubview:self.puppyLabel];
 
         self.movingRight = YES;
         self.stepPhase = 0;
         [self updateDirectionTransform];
 
-        [NSTimer scheduledTimerWithTimeInterval:0.04
-                                         target:self
-                                       selector:@selector(updatePuppyPosition)
-                                       userInfo:nil
-                                        repeats:YES];
+        self.moveTimer = [NSTimer scheduledTimerWithTimeInterval:0.04
+                                                        target:self
+                                                      selector:@selector(updatePuppyPosition)
+                                                      userInfo:nil
+                                                       repeats:YES];
+        [[NSRunLoop mainRunLoop] addTimer:self.moveTimer forMode:NSRunLoopCommonModes];
     }
     return self;
 }
@@ -44,8 +53,11 @@
 
 - (void)updatePuppyPosition {
     CGFloat screenWidth = self.bounds.size.width;
+    if (screenWidth <= 0) {
+        screenWidth = [UIScreen mainScreen].bounds.size.width;
+    }
     CGRect frame = self.puppyLabel.frame;
-    CGFloat speed = 2.0;
+    CGFloat speed = 2.5;
 
     if (self.movingRight) {
         frame.origin.x += speed;
@@ -70,21 +82,20 @@
 
 static ScreenPuppyWindow *puppyWindow = nil;
 
-%hook SpringBoard
+static void spawnPuppyIfNeeded(void) {
+    dispatch_async(dispatch_get_main_queue(), ^{
+        CGRect screenBounds = [UIScreen mainScreen].bounds;
+        if (screenBounds.size.width <= 0 || screenBounds.size.height <= 0) {
+            return;
+        }
+        CGFloat barHeight = 56.0;
+        CGRect windowFrame = CGRectMake(0, screenBounds.size.height - barHeight - 28.0, screenBounds.size.width, barHeight);
 
-- (void)applicationDidFinishLaunching:(id)application {
-    %orig;
-    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
         if (!puppyWindow) {
-            CGRect screenBounds = [UIScreen mainScreen].bounds;
-            CGFloat barHeight = 56.0;
-            CGRect windowFrame = CGRectMake(0, screenBounds.size.height - barHeight - 28.0, screenBounds.size.width, barHeight);
-
             if (@available(iOS 13.0, *)) {
                 for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-                    if ([scene isKindOfClass:[UIWindowScene class]] && scene.activationState == UISceneActivationStateForegroundActive) {
+                    if ([scene isKindOfClass:[UIWindowScene class]]) {
                         puppyWindow = [[ScreenPuppyWindow alloc] initWithWindowScene:(UIWindowScene *)scene];
-                        puppyWindow.frame = windowFrame;
                         break;
                     }
                 }
@@ -92,9 +103,19 @@ static ScreenPuppyWindow *puppyWindow = nil;
             if (!puppyWindow) {
                 puppyWindow = [[ScreenPuppyWindow alloc] initWithFrame:windowFrame];
             }
-            puppyWindow.hidden = NO;
         }
+
+        puppyWindow.frame = windowFrame;
+        puppyWindow.hidden = NO;
     });
 }
 
-%end
+%ctor {
+    spawnPuppyIfNeeded();
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        spawnPuppyIfNeeded();
+    });
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(5.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        spawnPuppyIfNeeded();
+    });
+}
