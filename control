@@ -1,0 +1,9 @@
+Package: com.custom.screenpuppy
+Name: ScreenPuppy
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Chu cun chay tren man hinh iOS
+Maintainer: Developer
+Author: Developer
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
