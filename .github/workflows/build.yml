@@ -13,11 +13,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install dependencies
+      - name: Install dependencies and ldid
         run: |
           sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/*mssql*
           sudo apt-get update
-          sudo apt-get install -y fakeroot build-essential perl clang ldid unzip wget git
+          sudo apt-get install -y fakeroot build-essential perl clang unzip wget git xz-utils
+          sudo wget -qO /usr/local/bin/ldid https://github.com/ProcursusTeam/ldid/releases/latest/download/ldid_linux_x86_64
+          sudo chmod +x /usr/local/bin/ldid
 
       - name: Setup Theos (Roothide fork)
         run: |
