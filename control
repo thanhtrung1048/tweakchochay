@@ -1,9 +1,9 @@
-Package: com.custom.screenpuppy
-Name: ScreenPuppy
+Package: com.trung.screendog
+Name: ScreenDog
 Version: 1.0.0
-Architecture: iphoneos-arm64
-Description: Chu cun chay tren man hinh iOS
-Maintainer: Developer
-Author: Developer
+Architecture: iphoneos-arm64e
+Description: Con cho nho chay qua lai tren man hinh chinh (Roothide).
+Maintainer: Trung
+Author: Trung
 Section: Tweaks
 Depends: mobilesubstrate (>= 0.9.5000)
