@@ -1,13 +1,15 @@
-TARGET := iphone:clang:latest:15.0
+export THEOS_PACKAGE_SCHEME = roothide
+export ARCHS = arm64 arm64e
+export TARGET = iphone:clang:latest:15.0
+
 INSTALL_TARGET_PROCESSES = SpringBoard
-THEOS_PACKAGE_SCHEME = rootless
 
 include $(THEOS)/makefiles/common.mk
 
-TWEAK_NAME = ScreenPuppy
+TWEAK_NAME = ScreenDog
 
-ScreenPuppy_FILES = Tweak.x
-ScreenPuppy_FRAMEWORKS = UIKit
-ScreenPuppy_CFLAGS = -fobjc-arc
+ScreenDog_FILES = Tweak.x
+ScreenDog_CFLAGS = -fobjc-arc
+ScreenDog_FRAMEWORKS = UIKit CoreGraphics
 
 include $(THEOS_MAKE_PATH)/tweak.mk
